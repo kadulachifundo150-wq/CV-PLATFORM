@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV Platform | Cloud-Synced Portfolio</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+        }
+        
+        .navbar {
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(15px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: var(--primary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .nav-link {
+            color: #4a5568;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            transition: background 0.3s;
+        }
+        
+        .nav-link:hover {
+            background: #f0f0f0;
+        }
+        
+        button {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-login {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .btn-manager {
+            background-color: #7c3aed;
+            color: white;
+        }
+        
+        .btn-dashboard {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .btn-logout {
+            background-color: #ef4444;
+            color: white;
+        }
+        
+        .btn-download {
+            background-color: #2563eb;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+        }
+        
+        .btn-submit {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        .hero {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .profile-picture {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .profile-picture img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .default-avatar {
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+        }
+        
+        .hero h1 {
+            font-size: 2rem;
+            color: #1a202c;
+        }
+        
+        .hero-title {
+            font-size: 1.2rem;
+            color: #667eea;
+            margin: 0.5rem 0;
+            font-weight: 600;
+        }
+        
+        .hero-bio {
+            max-width: 600px;
+            margin: 1rem auto;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+        
+        .hero-contact {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+        
+        .hero-contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+        
+        .hero-contact-item a {
+            color: #4a5568;
+            text-decoration: none;
+        }
+        
+        .section {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #1a202c;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #667eea;
+            padding-left: 1rem;
+        }
+        
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .card-subtitle {
+            color: #667eea;
+            font-weight: 600;
+            margin: 0.25rem 0;
+        }
+        
+        .card-date {
+            color: #718096;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-description {
+            color: #4a5568;
+            line-height: 1.5;
+        }
+        
+        .skills-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .skill-group {
+            background: #f7fafc;
+            border-radius: 0.75rem;
+            padding: 1rem;
+        }
+        
+        .skill-group h3 {
+            margin-bottom: 0.75rem;
+            color: #2d3748;
+        }
+        
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .skill-tag {
+            background: var(--primary);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 1.5rem;
+            font-size: 0.8rem;
+        }
+        
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .project-card {
+            background: #f7fafc;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .project-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .project-title {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .project-description {
+            color: #4a5568;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal.active {
+            display: block;
+        }
+        
+        .modal-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 1rem;
+        }
+        
+        .modal-header {
+            padding: 1rem;
+            background: var(--primary);
+            border-radius: 1rem 1rem 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+        }
+        
+        .modal-tabs {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: #f7fafc;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .tab-btn {
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            border-radius: 0.5rem;
+        }
+        
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 1.5rem;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.5rem;
+            font-family: inherit;
+        }
+        
+        .list-item {
+            border: 1px solid #e2e8f0;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-edit {
+            background: #3b82f6;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            margin-right: 0.5rem;
+            border-radius: 0.3rem;
+        }
+        
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.3rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.2rem;
+            color: white;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: white;
+            background: rgba(0,0,0,0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+            }
+            .section-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-brand" onclick="scrollToTop()">CV Platform</div>
+                <div class="nav-links">
+                    <a class="nav-link" onclick="scrollToSection('experience')">Experience</a>
+                    <a class="nav-link" onclick="scrollToSection('skills')">Skills</a>
+                    <a class="nav-link" onclick="scrollToSection('projects')">Portfolio</a>
+                    <button class="btn-login" id="loginBtn" onclick="openAuthModal('customer')">👤 Customer Login</button>
+                    <button class="btn-manager" id="managerLoginBtn" onclick="openAuthModal('manager')">👑 Manager Login</button>
+                    <button class="btn-dashboard" id="dashboardBtn" style="display:none;" onclick="openDashboard()">📊 Dashboard</button>
+                    <button class="btn-logout" id="logoutBtn" style="display:none;" onclick="logout()">🚪 Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container" id="mainContainer">
+            <div class="loading" id="loadingIndicator">Loading...</div>
+            <div id="cvContent" style="display:none;">
+                <div class="hero">
+                    <div class="profile-picture" id="profilePicture">
+                        <div class="default-avatar">👤</div>
+                    </div>
+                    <h1 id="heroName"></h1>
+                    <div class="hero-title" id="heroTitle"></div>
+                    <div class="hero-bio" id="heroBio"></div>
+                    <div class="hero-contact" id="heroContact"></div>
+                    <button class="btn-download" onclick="downloadCV()">📄 Download CV</button>
+                </div>
+
+                <div class="section" id="experience">
+                    <h2 class="section-title">💼 Work Experience</h2>
+                    <div id="experienceList"></div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">🎓 Education</h2>
+                    <div id="educationList"></div>
+                </div>
+
+                <div class="section" id="skills">
+                    <h2 class="section-title">✨ Skills</h2>
+                    <div id="skillsList"></div>
+                </div>
+
+                <div class="section" id="projects">
+                    <h2 class="section-title">📁 Portfolio</h2>
+                    <div id="projectsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© CV Platform | Cloud-Synced Professional Portfolio</p>
+        </div>
+    </div>
+
+    <div id="authModal" class="modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 id="authTitle">Login</h2>
+                <button class="close-modal" onclick="closeAuthModal()">&times;</button>
+            </div>
+            <div id="authContent"></div>
+        </div>
+    </div>
+
+    <div id="dashboardModal" class="modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 id="dashboardTitle">Dashboard</h2>
+                <button class="close-modal" onclick="closeDashboard()">&times;</button>
+            </div>
+            <div id="dashboardContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== SUPABASE CONFIGURATION (YOUR CREDENTIALS) =====
+        const SUPABASE_URL = 'https://qhatyohrwxrvuxkdchu.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_6yPW0ZJv5_zBjCcGa9D6yQ_Q6T_W_';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        let currentUser = null;
+        let currentUserType = null;
+        let allCustomers = [];
+        
+        function showLoading(show) {
+            document.getElementById('loadingIndicator').style.display = show ? 'block' : 'none';
+            document.getElementById('cvContent').style.display = show ? 'none' : 'block';
+        }
+        
+        async function loadCustomerData(email) {
+            const { data, error } = await supabase
+                .from('cv_data')
+                .select('*')
+                .eq('email', email)
+                .single();
+            if (error) return null;
+            return data;
+        }
+        
+        async function saveCustomerData(customerData) {
+            const { error } = await supabase
+                .from('cv_data')
+                .upsert({
+                    email: customerData.email,
+                    password: customerData.password,
+                    profile: customerData.profile || {},
+                    contact: customerData.contact || {},
+                    experience: customerData.experience || [],
+                    education: customerData.education || [],
+                    skills: customerData.skills || [],
+                    projects: customerData.projects || [],
+                    extra: customerData.extra || {},
+                    settings: customerData.settings || {},
+                    updated_at: new Date()
+                });
+            if (error) throw error;
+            return true;
+        }
+        
+        async function fetchAllCustomers() {
+            const { data, error } = await supabase
+                .from('cv_data')
+                .select('email, profile');
+            if (!error && data) allCustomers = data;
+            return allCustomers;
+        }
+        
+        function displayCV(data) {
+            document.getElementById('heroName').textContent = data.profile.name || 'Your Name';
+            document.getElementById('heroTitle').textContent = data.profile.title || 'Professional Title';
+            document.getElementById('heroBio').textContent = data.profile.bio || '';
+            
+            const profilePicDiv = document.getElementById('profilePicture');
+            if (data.profile.profilePicture) {
+                profilePicDiv.innerHTML = `<img src="${data.profile.profilePicture}">`;
+            } else {
+                profilePicDiv.innerHTML = '<div class="default-avatar">👤</div>';
+            }
+            
+            document.getElementById('heroContact').innerHTML = `
+                ${data.contact?.email ? `<div class="hero-contact-item">✉️ ${data.contact.email}</div>` : ''}
+                ${data.contact?.phone ? `<div class="hero-contact-item">📞 ${data.contact.phone}</div>` : ''}
+                ${data.contact?.location ? `<div class="hero-contact-item">📍 ${data.contact.location}</div>` : ''}
+            `;
+            
+            document.getElementById('experienceList').innerHTML = (data.experience || []).map(exp => `
+                <div class="card">
+                    <div class="card-title">${exp.position}</div>
+                    <div class="card-subtitle">${exp.company}</div>
+                    <div class="card-date">${exp.startDate} - ${exp.endDate || 'Present'}</div>
+                    <div class="card-description">${exp.description}</div>
+                </div>
+            `).join('') || '<p>No experience added yet.</p>';
+            
+            document.getElementById('educationList').innerHTML = (data.education || []).map(edu => `
+                <div class="card">
+                    <div class="card-title">${edu.degree}</div>
+                    <div class="card-subtitle">${edu.school}</div>
+                    <div class="card-date">${edu.year}</div>
+                    <div class="card-description">${edu.description || ''}</div>
+                </div>
+            `).join('') || '<p>No education added yet.</p>';
+            
+            let skillsHtml = '<div class="skills-container">';
+            if (data.skills?.length) {
+                const grouped = {};
+                data.skills.forEach(skill => {
+                    if (!grouped[skill.category]) grouped[skill.category] = [];
+                    grouped[skill.category].push(skill.name);
+                });
+                for (const [category, skills] of Object.entries(grouped)) {
+                    skillsHtml += `<div class="skill-group"><h3>${category}</h3><div class="skill-tags">${skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}</div></div>`;
+                }
+            } else {
+                skillsHtml += '<p>No skills added yet.</p>';
+            }
+            skillsHtml += '</div>';
+            document.getElementById('skillsList').innerHTML = skillsHtml;
+            
+            document.getElementById('projectsList').innerHTML = `
+                <div class="projects-grid">
+                    ${(data.projects || []).map(proj => `
+                        <div class="project-card">
+                            <div class="project-title">${proj.title}</div>
+                            <div class="project-description">${proj.description}</div>
+                            ${proj.link1 ? `<a href="${proj.link1}" target="_blank">🔗 View Project</a>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            ` || '<p>No portfolio items added yet.</p>';
+        }
+        
+        async function renderPublicView() {
+            showLoading(true);
+            const urlParams = new URLSearchParams(window.location.search);
+            const viewCustomer = urlParams.get('view');
+            
+            if (viewCustomer) {
+                const customerData = await loadCustomerData(viewCustomer);
+                if (customerData) {
+                    displayCV(customerData);
+                    showLoading(false);
+                    return;
+                }
+            }
+            
+            if (currentUser && currentUserType === 'customer') {
+                const freshData = await loadCustomerData(currentUser.email);
+                if (freshData) {
+                    currentUser = freshData;
+                    displayCV(currentUser);
+                }
+            } else if (currentUser && currentUserType === 'manager') {
+                await fetchAllCustomers();
+                document.getElementById('heroName').textContent = 'Manager Dashboard';
+                document.getElementById('heroTitle').textContent = 'Platform Management';
+                document.getElementById('heroBio').innerHTML = '';
+                document.getElementById('heroContact').innerHTML = `<p>Total Customers: ${allCustomers.length}</p>`;
+                document.getElementById('experienceList').innerHTML = '<p>Customer CVs appear here</p>';
+                document.getElementById('educationList').innerHTML = '';
+                document.getElementById('skillsList').innerHTML = '';
+                document.getElementById('projectsList').innerHTML = '';
+                document.getElementById('profilePicture').innerHTML = '<div class="default-avatar">👑</div>';
+            } else {
+                await fetchAllCustomers();
+                if (allCustomers.length > 0) {
+                    document.getElementById('heroName').textContent = 'Available Portfolios';
+                    document.getElementById('heroTitle').textContent = 'Click any profile to view';
+                    document.getElementById('heroBio').innerHTML = '';
+                    document.getElementById('heroContact').innerHTML = '';
+                    document.getElementById('experienceList').innerHTML = allCustomers.map(c => `
+                        <div class="card" style="cursor:pointer;" onclick="viewCustomerCV('${c.email}')">
+                            <div class="card-title">${c.profile?.name || 'Unnamed'}</div>
+                            <div class="card-subtitle">${c.profile?.title || 'Professional'}</div>
+                            <div class="card-description">📧 ${c.email}</div>
+                        </div>
+                    `).join('');
+                    document.getElementById('educationList').innerHTML = '';
+                    document.getElementById('skillsList').innerHTML = '';
+                    document.getElementById('projectsList').innerHTML = '';
+                } else {
+                    document.getElementById('heroName').textContent = 'CV Platform';
+                    document.getElementById('heroTitle').textContent = 'No CVs Available';
+                    document.getElementById('heroBio').innerHTML = '<p>Login as Manager or register as Customer to get started.</p>';
+                }
+                document.getElementById('profilePicture').innerHTML = '<div class="default-avatar">👥</div>';
+            }
+            showLoading(false);
+        }
+        
+        function viewCustomerCV(email) {
+            window.location.href = `?view=${encodeURIComponent(email)}`;
+        }
+        
+        function checkSession() {
+            const session = sessionStorage.getItem('currentSession');
+            if (session) {
+                const sessionData = JSON.parse(session);
+                currentUserType = sessionData.type;
+                if (currentUserType === 'customer') {
+                    loadCustomerData(sessionData.user.email).then(customer => {
+                        if (customer) {
+                            currentUser = customer;
+                            renderPublicView();
+                        }
+                    });
+                } else if (currentUserType === 'manager') {
+                    currentUser = sessionData.user;
+                    renderPublicView();
+                }
+                document.getElementById('loginBtn').style.display = 'none';
+                document.getElementById('dashboardBtn').style.display = 'inline-block';
+                document.getElementById('logoutBtn').style.display = 'inline-block';
+                document.getElementById('managerLoginBtn').style.display = 'none';
+            } else {
+                document.getElementById('loginBtn').style.display = 'inline-block';
+                document.getElementById('managerLoginBtn').style.display = 'inline-block';
+                document.getElementById('dashboardBtn').style.display = 'none';
+                document.getElementById('logoutBtn').style.display = 'none';
+                renderPublicView();
+            }
+        }
+        
+        function logout() {
+            sessionStorage.removeItem('currentSession');
+            currentUser = null;
+            currentUserType = null;
+            checkSession();
+            closeDashboard();
+            closeAuthModal();
+            alert('Logged out successfully');
+        }
+        
+        function openAuthModal(type) {
+            const modal = document.getElementById('authModal');
+            const title = document.getElementById('authTitle');
+            const content = document.getElementById('authContent');
+            
+            if (type === 'manager') {
+                title.textContent = '👑 Manager Login';
+                content.innerHTML = `
+                    <div style="padding:1.5rem;">
+                        <form onsubmit="managerLogin(event)">
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="managerEmail" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Password</label>
+                                <input type="password" id="managerPassword" required>
+                            </div>
+                            <button type="submit" class="btn-submit">Login</button>
+                            <p style="margin-top:1rem; text-align:center;">
+                                <a href="#" onclick="showManagerRegister()">Register as Manager</a>
+                            </p>
+                        </form>
+                    </div>
+                `;
+            } else {
+                title.textContent = '👤 Customer Portal';
+                content.innerHTML = `
+                    <div style="padding:1.5rem;">
+                        <form onsubmit="customerLogin(event)">
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="customerEmail" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Password</label>
+                                <input type="password" id="customerPassword" required>
+                            </div>
+                            <button type="submit" class="btn-submit">Login</button>
+                            <p style="margin-top:1rem; text-align:center;">
+                                <a href="#" onclick="showCustomerRegister()">Register as Customer</a>
+                            </p>
+                        </form>
+                    </div>
+                `;
+            }
+            modal.classList.add('active');
+        }
+        
+        function showManagerRegister() {
+            document.getElementById('authContent').innerHTML = `
+                <div style="padding:1.5rem;">
+                    <form onsubmit="managerRegister(event)">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="managerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="managerEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="managerPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <input type="password" id="managerConfirmPassword" required>
+                        </div>
+                        <button type="submit" class="btn-submit">Create Manager Account</button>
+                    </form>
+                </div>
+            `;
+        }
+        
+        function showCustomerRegister() {
+            document.getElementById('authContent').innerHTML = `
+                <div style="padding:1.5rem;">
+                    <form onsubmit="customerRegister(event)">
+                        <div class="form-group">
+                            <label>Registration Code</label>
+                            <input type="text" id="regCode" required placeholder="Enter code from manager">
+                        </div>
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="regName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Professional Title</label>
+                            <input type="text" id="regTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="regEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="regPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <input type="password" id="regConfirmPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Short Bio</label>
+                            <textarea id="regBio" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone (optional)</label>
+                            <input type="text" id="regPhone">
+                        </div>
+                        <button type="submit" class="btn-submit">Register</button>
+                    </form>
+                </div>
+            `;
+        }
+        
+        async function managerRegister(event) {
+            event.preventDefault();
+            const password = document.getElementById('managerPassword').value;
+            const confirmPassword = document.getElementById('managerConfirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+            
+            const { error } = await supabase
+                .from('managers')
+                .insert([{
+                    name: document.getElementById('managerName').value,
+                    email: document.getElementById('managerEmail').value,
+                    password: btoa(password),
+                    registration_code: 'CV2024'
+                }]);
+            
+            if (error) {
+                alert('Error creating manager account. It may already exist.');
+                console.error(error);
+            } else {
+                alert('Manager account created! Please login.');
+                openAuthModal('manager');
+            }
+        }
+        
+        async function managerLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('managerEmail').value;
+            const password = document.getElementById('managerPassword').value;
+            
+            const { data, error } = await supabase
+                .from('managers')
+                .select('*')
+                .eq('email', email)
+                .single();
+            
+            if (error || !data) {
+                alert('Manager not found!');
+                return;
+            }
+            
+            if (atob(data.password) === password) {
+                currentUser = data;
+                currentUserType = 'manager';
+                sessionStorage.setItem('currentSession', JSON.stringify({ user: currentUser, type: 'manager' }));
+                closeAuthModal();
+                checkSession();
+                openManagerDashboard();
+            } else {
+                alert('Invalid password!');
+            }
+        }
+        
+        async function customerRegister(event) {
+            event.preventDefault();
+            
+            const { data: managerData } = await supabase
+                .from('managers')
+                .select('registration_code')
+                .limit(1);
+            
+            const validCode = (managerData && managerData[0]?.registration_code) || 'CV2024';
+            const enteredCode = document.getElementById('regCode').value;
+            
+            if (enteredCode !== validCode) {
+                alert('Invalid registration code!');
+                return;
+            }
+            
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+            
+            const email = document.getElementById('regEmail').value;
+            
+            const { data: existing } = await supabase
+                .from('cv_data')
+                .select('email')
+                .eq('email', email)
+                .single();
+            
+            if (existing) {
+                alert('Email already registered!');
+                return;
+            }
+            
+            const customerData = {
+                email: email,
+                password: btoa(password),
+                profile: {
+                    name: document.getElementById('regName').value,
+                    title: document.getElementById('regTitle').value,
+                    bio: document.getElementById('regBio').value,
+                    profilePicture: '',
+                    office: '',
+                    summary: '',
+                    religion: ''
+                },
+                contact: {
+                    email: email,
+                    phone: document.getElementById('regPhone').value || '',
+                    location: '',
+                    website: '',
+                    linkedin: '',
+                    facebook: '',
+                    twitter: '',
+                    instagram: '',
+                    github: ''
+                },
+                experience: [],
+                education: [],
+                skills: [],
+                projects: [],
+                extra: { hobbies: [], languages: [], certifications: [] },
+                settings: { backgroundImage: '', backgroundColor: '#667eea' }
+            };
+            
+            const { error } = await supabase
+                .from('cv_data')
+                .insert([customerData]);
+            
+            if (error) {
+                alert('Registration failed: ' + error.message);
+            } else {
+                alert('Registration successful! Please login.');
+                openAuthModal('customer');
+            }
+        }
+        
+        async function customerLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('customerEmail').value;
+            const password = document.getElementById('customerPassword').value;
+            
+            const { data, error } = await supabase
+                .from('cv_data')
+                .select('*')
+                .eq('email', email)
+                .single();
+            
+            if (error || !data) {
+                alert('Customer not found!');
+                return;
+            }
+            
+            if (atob(data.password) === password) {
+                currentUser = data;
+                currentUserType = 'customer';
+                sessionStorage.setItem('currentSession', JSON.stringify({ user: { email: currentUser.email }, type: 'customer' }));
+                closeAuthModal();
+                checkSession();
+                openCustomerDashboard();
+            } else {
+                alert('Invalid password!');
+            }
+        }
+        
+        async function openCustomerDashboard() {
+            if (currentUserType !== 'customer') return;
+            
+            const freshData = await loadCustomerData(currentUser.email);
+            if (freshData) currentUser = freshData;
+            
+            document.getElementById('dashboardTitle').textContent = '📝 Edit Your CV';
+            document.getElementById('dashboardContent').innerHTML = `
+                <div class="modal-tabs">
+                    <button class="tab-btn active" onclick="switchTab('profile', this)">Profile</button>
+                    <button class="tab-btn" onclick="switchTab('experience', this)">Experience</button>
+                    <button class="tab-btn" onclick="switchTab('education', this)">Education</button>
+                    <button class="tab-btn" onclick="switchTab('skills', this)">Skills</button>
+                    <button class="tab-btn" onclick="switchTab('projects', this)">Projects</button>
+                    <button class="tab-btn" onclick="switchTab('contact', this)">Contact</button>
+                    <button class="tab-btn" onclick="switchTab('share', this)">Share</button>
+                </div>
+                
+                <div id="profileTab" class="tab-content active">
+                    <form onsubmit="updateProfile(event)">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="profileName" value="${currentUser.profile.name || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Professional Title</label>
+                            <input type="text" id="profileTitle" value="${currentUser.profile.title || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Bio</label>
+                            <textarea id="profileBio" rows="4">${currentUser.profile.bio || ''}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Profile Picture URL</label>
+                            <input type="text" id="profilePictureUrl" value="${currentUser.profile.profilePicture || ''}" placeholder="https://example.com/photo.jpg">
+                        </div>
+                        <button type="submit" class="btn-submit">Save Profile</button>
+                    </form>
+                </div>
+                
+                <div id="experienceTab" class="tab-content">
+                    <form onsubmit="addExperience(event)">
+                        <div class="form-group">
+                            <input type="text" id="expCompany" placeholder="Company" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="expPosition" placeholder="Position" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="expStartDate" placeholder="Start Date" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="expEndDate" placeholder="End Date (or leave empty)">
+                        </div>
+                        <div class="form-group">
+                            <textarea id="expDescription" rows="3" placeholder="Description" required></textarea>
+                        </div>
+                        <button type="submit" class="btn-submit">Add Experience</button>
+                    </form>
+                    <div id="experienceListItems"></div>
+                </div>
+                
+                <div id="educationTab" class="tab-content">
+                    <form onsubmit="addEducation(event)">
+                        <div class="form-group">
+                            <input type="text" id="eduSchool" placeholder="School/University" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="eduDegree" placeholder="Degree" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="eduYear" placeholder="Year" required>
+                        </div>
+                        <div class="form-group">
+                            <textarea id="eduDescription" rows="2" placeholder="Description (optional)"></textarea>
+                        </div>
+                        <button type="submit" class="btn-submit">Add Education</button>
+                    </form>
+                    <div id="educationListItems"></div>
+                </div>
+                
+                <div id="skillsTab" class="tab-content">
+                    <form onsubmit="addSkill(event)">
+                        <div class="form-group">
+                            <input type="text" id="skillCategory" placeholder="Category (e.g., Technical)" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="skillName" placeholder="Skill Name" required>
+                        </div>
+                        <button type="submit" class="btn-submit">Add Skill</button>
+                    </form>
+                    <div id="skillsListItems"></div>
+                </div>
+                
+                <div id="projectsTab" class="tab-content">
+                    <form onsubmit="addProject(event)">
+                        <div class="form-group">
+                            <input type="text" id="projectTitle" placeholder="Project Title" required>
+                        </div>
+                        <div class="form-group">
+                            <textarea id="projectDescription" rows="3" placeholder="Description" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <input type="url" id="projectLink" placeholder="Project Link (optional)">
+                        </div>
+                        <button type="submit" class="btn-submit">Add Project</button>
+                    </form>
+                    <div id="projectsListItems"></div>
+                </div>
+                
+                <div id="contactTab" class="tab-content">
+                    <form onsubmit="updateContact(event)">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="contactEmail" value="${currentUser.contact?.email || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="text" id="contactPhone" value="${currentUser.contact?.phone || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" id="contactLocation" value="${currentUser.contact?.location || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>LinkedIn URL</label>
+                            <input type="url" id="contactLinkedin" value="${currentUser.contact?.linkedin || ''}">
+                        </div>
+                        <button type="submit" class="btn-submit">Save Contact</button>
+                    </form>
+                </div>
+                
+                <div id="shareTab" class="tab-content">
+                    <div class="share-box" style="padding:1rem; background:#f0f0f0; border-radius:0.5rem;">
+                        <p><strong>Public shareable link:</strong></p>
+                        <input type="text" id="shareLink" readonly value="${window.location.origin + window.location.pathname + '?view=' + encodeURIComponent(currentUser.email)}" style="width:100%; padding:0.5rem; margin:0.5rem 0;">
+                        <button onclick="copyShareLink()" class="btn-submit">Copy Link</button>
+                        <p style="margin-top:0.5rem; font-size:0.8rem;">Anyone with this link can view your CV.</p>
+                    </div>
+                </div>
+            `;
+            
+            await renderDashboardItems();
+            document.getElementById('dashboardModal').classList.add('active');
+        }
+        
+        async function renderDashboardItems() {
+            await renderExperienceItems();
+            await renderEducationItems();
+            await renderSkillItems();
+            await renderProjectItems();
+        }
+        
+        async function renderExperienceItems() {
+            const container = document.getElementById('experienceListItems');
+            if (!container) return;
+            if (!currentUser.experience?.length) {
+                container.innerHTML = '<p>No experience added yet.</p>';
+                return;
+            }
+            container.innerHTML = currentUser.experience.map((exp, index) => `
+                <div class="list-item">
+                    <div>
+                        <strong>${exp.position}</strong> at ${exp.company}<br>
+                        <small>${exp.startDate} - ${exp.endDate || 'Present'}</small>
+                    </div>
+                    <div>
+                        <button class="btn-delete" onclick="deleteExperience(${index})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        async function addExperience(event) {
+            event.preventDefault();
+            if (!currentUser.experience) currentUser.experience = [];
+            currentUser.experience.push({
+                company: document.getElementById('expCompany').value,
+                position: document.getElementById('expPosition').value,
+                startDate: document.getElementById('expStartDate').value,
+                endDate: document.getElementById('expEndDate').value || 'Present',
+                description: document.getElementById('expDescription').value
+            });
+            await saveCustomerData(currentUser);
+            await renderExperienceItems();
+            renderPublicView();
+            event.target.reset();
+            alert('Experience added!');
+        }
+        
+        async function deleteExperience(index) {
+            if (confirm('Delete this experience?')) {
+                currentUser.experience.splice(index, 1);
+                await saveCustomerData(currentUser);
+                await renderExperienceItems();
+                renderPublicView();
+            }
+        }
+        
+        async function renderEducationItems() {
+            const container = document.getElementById('educationListItems');
+            if (!container) return;
+            if (!currentUser.education?.length) {
+                container.innerHTML = '<p>No education added yet.</p>';
+                return;
+            }
+            container.innerHTML = currentUser.education.map((edu, index) => `
+                <div class="list-item">
+                    <div>
+                        <strong>${edu.degree}</strong> from ${edu.school}<br>
+                        <small>${edu.year}</small>
+                    </div>
+                    <div>
+                        <button class="btn-delete" onclick="deleteEducation(${index})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        async function addEducation(event) {
+            event.preventDefault();
+            if (!currentUser.education) currentUser.education = [];
+            currentUser.education.push({
+                school: document.getElementById('eduSchool').value,
+                degree: document.getElementById('eduDegree').value,
+                year: document.getElementById('eduYear').value,
+                description: document.getElementById('eduDescription').value
+            });
+            await saveCustomerData(currentUser);
+            await renderEducationItems();
+            renderPublicView();
+            event.target.reset();
+            alert('Education added!');
+        }
+        
+        async function deleteEducation(index) {
+            if (confirm('Delete this education?')) {
+                currentUser.education.splice(index, 1);
+                await saveCustomerData(currentUser);
+                await renderEducationItems();
+                renderPublicView();
+            }
+        }
+        
+        async function renderSkillItems() {
+            const container = document.getElementById('skillsListItems');
+            if (!container) return;
+            if (!currentUser.skills?.length) {
+                container.innerHTML = '<p>No skills added yet.</p>';
+                return;
+            }
+            const grouped = {};
+            currentUser.skills.forEach(skill => {
+                if (!grouped[skill.category]) grouped[skill.category] = [];
+                grouped[skill.category].push(skill);
+            });
+            let html = '';
+            for (const [category, skills] of Object.entries(grouped)) {
+                html += `<div class="skill-group"><h3>${category}</h3><div class="skill-tags">`;
+                skills.forEach((skill, idx) => {
+                    html += `<span class="skill-tag" style="cursor:pointer;" onclick="deleteSkill(${idx})">${skill.name} ✕</span>`;
+                });
+                html += `</div></div>`;
+            }
+            container.innerHTML = html;
+        }
+        
+        async function addSkill(event) {
+            event.preventDefault();
+            if (!currentUser.skills) currentUser.skills = [];
+            currentUser.skills.push({
+                category: document.getElementById('skillCategory').value,
+                name: document.getElementById('skillName').value
+            });
+            await saveCustomerData(currentUser);
+            await renderSkillItems();
+            renderPublicView();
+            event.target.reset();
+            alert('Skill added!');
+        }
+        
+        async function deleteSkill(index) {
+            if (confirm('Delete this skill?')) {
+                currentUser.skills.splice(index, 1);
+                await saveCustomerData(currentUser);
+                await renderSkillItems();
+                renderPublicView();
+            }
+        }
+        
+        async function renderProjectItems() {
+            const container = document.getElementById('projectsListItems');
+            if (!container) return;
+            if (!currentUser.projects?.length) {
+                container.innerHTML = '<p>No projects added yet.</p>';
+                return;
+            }
+            container.innerHTML = currentUser.projects.map((proj, index) => `
+                <div class="list-item">
+                    <div>
+                        <strong>${proj.title}</strong><br>
+                        <small>${proj.description.substring(0, 60)}...</small>
+                    </div>
+                    <div>
+                        <button class="btn-delete" onclick="deleteProject(${index})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        async function addProject(event) {
+            event.preventDefault();
+            if (!currentUser.projects) currentUser.projects = [];
+            currentUser.projects.push({
+                title: document.getElementById('projectTitle').value,
+                description: document.getElementById('projectDescription').value,
+                link1: document.getElementById('projectLink').value
+            });
+            await saveCustomerData(currentUser);
+            await renderProjectItems();
+            renderPublicView();
+            event.target.reset();
+            alert('Project added!');
+        }
+        
+        async function deleteProject(index) {
+            if (confirm('Delete this project?')) {
+                currentUser.projects.splice(index, 1);
+                await saveCustomerData(currentUser);
+                await renderProjectItems();
+                renderPublicView();
+            }
+        }
+        
+        async function updateProfile(event) {
+            event.preventDefault();
+            currentUser.profile.name = document.getElementById('profileName').value;
+            currentUser.profile.title = document.getElementById('profileTitle').value;
+            currentUser.profile.bio = document.getElementById('profileBio').value;
+            currentUser.profile.profilePicture = document.getElementById('profilePictureUrl').value;
+            await saveCustomerData(currentUser);
+            renderPublicView();
+            alert('Profile updated!');
+        }
+        
+        async function updateContact(event) {
+            event.preventDefault();
+            if (!currentUser.contact) currentUser.contact = {};
+            currentUser.contact.email = document.getElementById('contactEmail').value;
+            currentUser.contact.phone = document.getElementById('contactPhone').value;
+            currentUser.contact.location = document.getElementById('contactLocation').value;
+            currentUser.contact.linkedin = document.getElementById('contactLinkedin').value;
+            await saveCustomerData(currentUser);
+            renderPublicView();
+            alert('Contact updated!');
+        }
+        
+        async function openManagerDashboard() {
+            if (currentUserType !== 'manager') return;
+            await fetchAllCustomers();
+            
+            document.getElementById('dashboardTitle').textContent = '👑 Manager Dashboard';
+            document.getElementById('dashboardContent').innerHTML = `
+                <div class="modal-tabs">
+                    <button class="tab-btn active" onclick="switchTab('customers', this)">Customers</button>
+                    <button class="tab-btn" onclick="switchTab('code', this)">Registration Code</button>
+                </div>
+                
+                <div id="customersTab" class="tab-content active">
+                    <div id="customersList"></div>
+                </div>
+                
+                <div id="codeTab" class="tab-content">
+                    <form onsubmit="updateRegistrationCode(event)">
+                        <div class="form-group">
+                            <label>New Registration Code</label>
+                            <input type="text" id="regCode" required>
+                        </div>
+                        <button type="submit" class="btn-submit">Update Code</button>
+                    </form>
+                </div>
+            `;
+            
+            await renderCustomersList();
+            document.getElementById('dashboardModal').classList.add('active');
+        }
+        
+        async function renderCustomersList() {
+            const container = document.getElementById('customersList');
+            if (!container) return;
+            await fetchAllCustomers();
+            if (allCustomers.length === 0) {
+                container.innerHTML = '<p>No customers registered yet.</p>';
+                return;
+            }
+            container.innerHTML = allCustomers.map(c => `
+                <div class="list-item">
+                    <div>
+                        <strong>${c.profile?.name || 'Unnamed'}</strong><br>
+                        ${c.email}
+                    </div>
+                    <div>
+                        <button class="btn-delete" onclick="deleteCustomer('${c.email}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        async function deleteCustomer(email) {
+            if (confirm('Delete this customer? This cannot be undone.')) {
+                const { error } = await supabase
+                    .from('cv_data')
+                    .delete()
+                    .eq('email', email);
+                
+                if (error) {
+                    alert('Error deleting customer');
+                } else {
+                    await fetchAllCustomers();
+                    await renderCustomersList();
+                    renderPublicView();
+                    alert('Customer deleted');
+                }
+            }
+        }
+        
+        async function updateRegistrationCode(event) {
+            event.preventDefault();
+            const newCode = document.getElementById('regCode').value;
+            
+            const { error } = await supabase
+                .from('managers')
+                .update({ registration_code: newCode })
+                .eq('email', currentUser.email);
+            
+            if (error) {
+                alert('Error updating code');
+            } else {
+                alert('Registration code updated!');
+                openManagerDashboard();
+            }
+        }
+        
+        function downloadCV() {
+            let cvData = null;
+            const urlParams = new URLSearchParams(window.location.search);
+            const viewCustomer = urlParams.get('view');
+            
+            if (viewCustomer) {
+                loadCustomerData(viewCustomer).then(data => {
+                    if (data) generateDownload(data);
+                });
+            } else if (currentUser && currentUserType === 'customer') {
+                generateDownload(currentUser);
+            } else {
+                alert('Please login or view a specific CV to download');
+            }
+        }
+        
+        function generateDownload(cvData) {
+            const name = cvData.profile.name || 'CV';
+            const content = `${cvData.profile.name}\n${'='.repeat(cvData.profile.name?.length || 10)}\n\n${cvData.profile.title}\n\nCONTACT\n-------\nEmail: ${cvData.contact?.email || ''}\nPhone: ${cvData.contact?.phone || ''}\nLocation: ${cvData.contact?.location || ''}\n\nABOUT\n-----\n${cvData.profile.bio || ''}\n\nEXPERIENCE\n----------\n${(cvData.experience || []).map(exp => `${exp.position} at ${exp.company}\n${exp.startDate} - ${exp.endDate || 'Present'}\n${exp.description}\n`).join('\n')}\n\nEDUCATION\n---------\n${(cvData.education || []).map(edu => `${edu.degree} from ${edu.school} (${edu.year})`).join('\n')}\n\nSKILLS\n------\n${(cvData.skills || []).map(skill => `${skill.category}: ${skill.name}`).join('\n')}`;
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${name.replace(/\s/g, '_')}_CV.txt`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            alert('CV downloaded!');
+        }
+        
+        function copyShareLink() {
+            const link = document.getElementById('shareLink');
+            if (link) {
+                link.select();
+                document.execCommand('copy');
+                alert('Link copied to clipboard!');
+            }
+        }
+        
+        function switchTab(tabName, button) {
+            document.querySelectorAll('#dashboardContent .tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('#dashboardContent .tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+            if (button) button.classList.add('active');
+        }
+        
+        function openDashboard() {
+            if (currentUserType === 'manager') openManagerDashboard();
+            else if (currentUserType === 'customer') openCustomerDashboard();
+            else openAuthModal('customer');
+        }
+        
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.remove('active');
+        }
+        
+        function closeDashboard() {
+            document.getElementById('dashboardModal').classList.remove('active');
+        }
+        
+        function scrollToSection(id) {
+            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Initialize
+        checkSession();
+    </script>
+</body>
+</html>
